@@ -2,7 +2,12 @@ version: '2'
 linters:
   enable:
     - forbidigo
+    - revive
   settings:
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments: [{ max: 300 }]
     forbidigo:
       forbid:
         - pattern: ^(fmt\.Print.*|print|println)$

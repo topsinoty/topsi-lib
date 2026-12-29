@@ -17,4 +17,9 @@ cp "$scratch"/os/types/types/* types/
 [tasks.check]
 description = 'Vet, lint and test'
 dir = 'go'
-run = ['go vet ./...', 'golangci-lint run ./...', 'go test ./...']
+run = [
+  "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!types'",
+  'go vet ./...',
+  'golangci-lint run ./...',
+  'go test ./...',
+]
