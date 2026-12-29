@@ -1,0 +1,20 @@
+[tools]
+go = '1.27.5'
+golangci-lint = '2.16.0'
+'go:go.bytecodealliance.org/cmd/wit-bindgen-go' = '0.7.0'
+
+[tasks.generate]
+description = 'Write the Go types of the contracts from wit/'
+dir = 'go'
+shell = 'bash -euo pipefail -c'
+run = '''
+scratch=$(mktemp -d)
+wit-bindgen-go generate --world lib --out "$scratch" --package-root generated ../wit
+mkdir -p types
+cp "$scratch"/os/types/types/* types/
+'''
+
+[tasks.check]
+description = 'Vet, lint and test'
+dir = 'go'
+run = ['go vet ./...', 'golangci-lint run ./...', 'go test ./...']

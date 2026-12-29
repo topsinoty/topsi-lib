@@ -1,0 +1,13 @@
+# topsi-lib
+
+Helpers for writing a module of [topsinoty.com](https://github.com/topsinoty/portfolio). A module never needs them: what it shares with the rest of the system is a contract, and any language that makes a WebAssembly component can implement one.
+
+`go/` helps a module written in Go:
+
+- `types`: the shared types of the contracts, generated from `wit/deps/types.wit`.
+- `values`: contracts, pins, and the reasons a call is refused or interrupted, as Go errors.
+- `wire`: turns those into a contract's results and back, and provides the memory a call writes its arguments into.
+- `input`: reads TOML and JSON strictly, and checks them.
+- `test`: compares an error with the name it should have.
+
+`mise run generate` writes `go/types`, and `mise run check` vets, lints and tests. A release of `go/` is a tag `go/v<version>`.
