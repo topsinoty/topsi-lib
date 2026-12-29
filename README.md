@@ -4,10 +4,10 @@ Helpers for writing a module of [topsinoty.com](https://github.com/topsinoty/por
 
 `go/` helps a module written in Go:
 
-- `types`: the shared types of the contracts, generated from `wit/deps/types.wit`.
+- `types`: the shared types of the contracts, generated from `contracts/types.smithy` by `scripts/contracts/bind.py` in the system's repository.
 - `values`: contracts, pins, and the reasons a call is refused or interrupted, as Go errors.
 - `wire`: turns those into a contract's results and back, and provides the memory a call writes its arguments into.
 - `input`: reads TOML and JSON strictly, and checks them.
 - `test`: compares an error with the name it should have.
 
-`mise run generate` writes `go/types`, and `mise run check` vets, lints and tests. A release of `go/` is a tag `go/v<version>`.
+`go test ./...` in `go/` runs its tests. A release of `go/` is a tag `go/v<version>`.

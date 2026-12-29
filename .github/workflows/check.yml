@@ -7,11 +7,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@v2
-      - run: mise run generate
-      - run: git diff --exit-code
-      - run: mise run check
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!types'"
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.16.0
+          working-directory: go
+      - run: go test ./...
