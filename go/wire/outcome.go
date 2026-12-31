@@ -23,6 +23,8 @@ const (
 func Take[Shape, T any](result cm.Result[Shape, T, types.Error]) (T, error) {
 	var none T
 
+	held = nil
+
 	if failed := result.Err(); failed != nil {
 		return none, received(failed)
 	}
@@ -31,6 +33,8 @@ func Take[Shape, T any](result cm.Result[Shape, T, types.Error]) (T, error) {
 }
 
 func Ended(result Unit) error {
+	held = nil
+
 	return received(result.Err())
 }
 
