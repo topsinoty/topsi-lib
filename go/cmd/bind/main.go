@@ -39,11 +39,20 @@ func generated(folder string) []byte {
 	return all
 }
 
+func project(folder string) string {
+	if _, err := os.Stat(filepath.Join(folder, "manifest.toml")); err == nil || filepath.Dir(folder) == folder {
+		return folder
+	}
+
+	return project(filepath.Dir(folder))
+}
+
 func main() {
-	root := output("go", "list", "-f", "{{.Module.Path}}", ".") + "/" + out
+	root := output("go", "list", "-f", "{{.ImportPath}}", ".") + "/" + out
+	wit := filepath.Join(project(must(os.Getwd())), "modules", "wit")
 	scratch := must(os.MkdirTemp("", "bind-"))
 
-	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, "modules/wit")
+	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, wit)
 	command.Stderr = os.Stderr
 	check(command.Run())
 
