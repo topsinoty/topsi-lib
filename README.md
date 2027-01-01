@@ -9,6 +9,6 @@ Helpers for writing a module of [topsinoty.com](https://github.com/topsinoty/por
 - `wire`: turns those into a contract's results and back, and provides the memory a call writes its arguments into.
 - `input`: reads TOML and JSON strictly, and checks them.
 - `test`: compares an error with the name it should have.
-- `cmd/bind`: writes `bindings/` beside the package that runs it, from the `modules/wit/` that `oscli sync` made in the project (the folder holding `manifest.toml`), using `types` for the shared types. A module runs it with `//go:generate go run github.com/topsinoty/topsi-lib/go/cmd/bind` and `go generate`.
+- `cmd/bind`: writes `modules/bindings/` in the project (the folder holding `manifest.toml`), from the `modules/wit/` that `oscli sync` made there, using `types` for the shared types. A module runs it with `//go:generate go run github.com/topsinoty/topsi-lib/go/cmd/bind` and `go generate`.
 
 `go test ./...` in `go/` runs its tests. A release of `go/` is a tag `go/v<version>`.

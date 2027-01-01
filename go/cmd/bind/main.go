@@ -9,10 +9,7 @@ import (
 	"strings"
 )
 
-const (
-	library = "github.com/topsinoty/topsi-lib/go/types"
-	out     = "bindings"
-)
+const library = "github.com/topsinoty/topsi-lib/go/types"
 
 func check(err error) {
 	if err != nil {
@@ -48,8 +45,11 @@ func project(folder string) string {
 }
 
 func main() {
-	root := output("go", "list", "-f", "{{.ImportPath}}", ".") + "/" + out
-	wit := filepath.Join(project(must(os.Getwd())), "modules", "wit")
+	made := filepath.Join(project(must(os.Getwd())), "modules")
+	out := filepath.Join(made, "bindings")
+	module := strings.Fields(output("go", "list", "-f", "{{.Module.Path}} {{.Module.Dir}}", "."))
+	root := module[0] + "/" + filepath.ToSlash(must(filepath.Rel(module[1], out)))
+	wit := filepath.Join(made, "wit")
 	scratch := must(os.MkdirTemp("", "bind-"))
 
 	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, wit)
