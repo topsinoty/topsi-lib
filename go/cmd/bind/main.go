@@ -26,14 +26,25 @@ func output(name string, arguments ...string) string {
 	return strings.TrimSpace(string(must(exec.Command(name, arguments...).Output())))
 }
 
-func generated(folder string) []byte {
-	var all []byte
+func same(made, held string) bool {
+	for _, entry := range must(os.ReadDir(made)) {
+		found, err := os.ReadFile(filepath.Join(held, entry.Name()))
 
-	for _, entry := range must(os.ReadDir(folder)) {
-		all = append(all, must(os.ReadFile(filepath.Join(folder, entry.Name())))...)
+		if err != nil || !bytes.Equal(found, must(os.ReadFile(filepath.Join(made, entry.Name())))) {
+			return false
+		}
 	}
 
-	return all
+	return true
+}
+
+func generate(wit, root string) string {
+	scratch := must(os.MkdirTemp("", "bind-"))
+	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, wit)
+	command.Stderr = os.Stderr
+	check(command.Run())
+
+	return scratch
 }
 
 func project(folder string) string {
@@ -45,20 +56,22 @@ func project(folder string) string {
 }
 
 func main() {
-	made := filepath.Join(project(must(os.Getwd())), "modules")
+	here := must(os.Getwd())
+	made := filepath.Join(project(here), "modules")
+
+	if output("go", "list", ".") == library {
+		types(filepath.Join(made, "wit"), here)
+
+		return
+	}
+
 	out := filepath.Join(made, "bindings")
 	module := strings.Fields(output("go", "list", "-f", "{{.Module.Path}} {{.Module.Dir}}", "."))
 	root := module[0] + "/" + filepath.ToSlash(must(filepath.Rel(module[1], out)))
-	wit := filepath.Join(made, "wit")
-	scratch := must(os.MkdirTemp("", "bind-"))
-
-	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, wit)
-	command.Stderr = os.Stderr
-	check(command.Run())
-
+	scratch := generate(filepath.Join(made, "wit"), root)
 	shared := filepath.Join(scratch, "os", "types", "types")
 
-	if !bytes.Equal(generated(shared), generated(output("go", "list", "-f", "{{.Dir}}", library))) {
+	if !same(shared, output("go", "list", "-f", "{{.Dir}}", library)) {
 		log.Fatalf("os.types is not what %s holds: release topsi-lib with the new types first", library)
 	}
 
@@ -81,4 +94,23 @@ func bind(from, to, root string) {
 		text = strings.ReplaceAll(text, `"`+root+`/os/types/types"`, `"`+library+`"`)
 		check(os.WriteFile(filepath.Join(to, entry.Name()), []byte(text), 0o644))
 	}
+}
+
+func types(wit, into string) {
+	world := must(os.MkdirTemp("", "types-"))
+	check(os.CopyFS(world, os.DirFS(wit)))
+
+	shared := strings.TrimSuffix(strings.Fields(string(must(os.ReadFile(filepath.Join(wit, "deps", "types.wit")))))[1], ";")
+	declared := "package oscli:app;\n\nworld module {\n    import " + strings.Replace(shared, "@", "/types@", 1) + ";\n}\n"
+	check(os.WriteFile(filepath.Join(world, "world.wit"), []byte(declared), 0o644))
+
+	scratch := generate(world, "types")
+	made := filepath.Join(scratch, "os", "types", "types")
+
+	for _, entry := range must(os.ReadDir(made)) {
+		check(os.WriteFile(filepath.Join(into, entry.Name()), must(os.ReadFile(filepath.Join(made, entry.Name()))), 0o644))
+	}
+
+	check(os.RemoveAll(scratch))
+	check(os.RemoveAll(world))
 }
