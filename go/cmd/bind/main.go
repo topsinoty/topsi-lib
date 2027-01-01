@@ -43,7 +43,7 @@ func main() {
 	root := output("go", "list", "-f", "{{.Module.Path}}", ".") + "/" + out
 	scratch := must(os.MkdirTemp("", "bind-"))
 
-	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, "wit")
+	command := exec.Command("wit-bindgen-go", "generate", "--world", "module", "--out", scratch, "--package-root", root, "modules/wit")
 	command.Stderr = os.Stderr
 	check(command.Run())
 
